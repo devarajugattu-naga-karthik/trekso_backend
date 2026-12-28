@@ -1,0 +1,445 @@
+{
+  "info": {
+    "name": "Employee Bus Management System - Authentication & RBAC",
+    "description": "Postman collection for TASK 09 - Authentication & Role-Based Access Control tests.\n\nSynthetic accounts (existing seeded users, passwords hashed with Laravel Hash::make):\n- Employee: Ravi Kumar / employee1@example.test (maps to task example Rahul Kumar)\n- Driver: Kiran Reddy / driver1@example.test (maps to task example Arjun Kumar)\n- Admin: Admin User / admin@example.test\n- Password: TreksoDev@2026!\n\nRun requests in order (Test Case 1 through Test Case 10). Login requests save tokens to collection variables; logout requests revoke them and verify reuse returns 401.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "password", "value": "TreksoDev@2026!" },
+    { "key": "employee_email", "value": "employee1@example.test" },
+    { "key": "driver_email", "value": "driver1@example.test" },
+    { "key": "admin_email", "value": "admin@example.test" },
+    { "key": "employee_token", "value": "" },
+    { "key": "driver_token", "value": "" },
+    { "key": "admin_token", "value": "" },
+    { "key": "invalid_token", "value": "invalid.token.value" }
+  ],
+  "item": [
+    {
+      "name": "TC1 - Employee Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"{{employee_email}}\",\n    \"password\": \"{{password}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('Login successful with Bearer token', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.token_type).to.eql('Bearer');",
+              "    pm.expect(json.data.access_token).to.be.a('string').and.not.empty;",
+              "    pm.expect(json.data.user.role).to.eql('Employee');",
+              "    pm.expect(json.data.user).to.not.have.property('password');",
+              "});",
+              "pm.collectionVariables.set('employee_token', json.data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC2 - Driver Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"{{driver_email}}\",\n    \"password\": \"{{password}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('Login successful with Bearer token', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.token_type).to.eql('Bearer');",
+              "    pm.expect(json.data.access_token).to.be.a('string').and.not.empty;",
+              "    pm.expect(json.data.user.role).to.eql('Driver');",
+              "    pm.expect(json.data.user).to.not.have.property('password');",
+              "});",
+              "pm.collectionVariables.set('driver_token', json.data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC3 - Admin Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"{{admin_email}}\",\n    \"password\": \"{{password}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/api/v1/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "pm.test('Login successful with Bearer token', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.token_type).to.eql('Bearer');",
+              "    pm.expect(json.data.access_token).to.be.a('string').and.not.empty;",
+              "    pm.expect(json.data.user.role).to.eql('Admin');",
+              "    pm.expect(json.data.user).to.not.have.property('password');",
+              "});",
+              "pm.collectionVariables.set('admin_token', json.data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC4 - Employee Access",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{employee_token}}", "type": "string" }]
+        },
+        "url": "{{baseUrl}}/api/v1/employee/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Employee access granted', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.message).to.eql('Employee access granted.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC5 - Employee Attempts Admin Access",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{employee_token}}", "type": "string" }]
+        },
+        "url": "{{baseUrl}}/api/v1/admin/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 403 Forbidden', function () { pm.response.to.have.status(403); });",
+              "pm.test('Permission denied message', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(false);",
+              "    pm.expect(json.message).to.eql('You do not have permission to access this resource.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC6 - Driver Attempts Admin Access",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{driver_token}}", "type": "string" }]
+        },
+        "url": "{{baseUrl}}/api/v1/admin/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 403 Forbidden', function () { pm.response.to.have.status(403); });",
+              "pm.test('Permission denied message', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(false);",
+              "    pm.expect(json.message).to.eql('You do not have permission to access this resource.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC7 - Admin Access",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+        },
+        "url": "{{baseUrl}}/api/v1/admin/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Administrator access granted', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.message).to.eql('Administrator access granted.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC8 - Unauthenticated Access",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "noauth" },
+        "url": "{{baseUrl}}/api/v1/admin/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+              "pm.test('Unauthenticated message', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(false);",
+              "    pm.expect(json.message).to.eql('Unauthenticated.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC9 - Invalid Token",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [{ "key": "token", "value": "{{invalid_token}}", "type": "string" }]
+        },
+        "url": "{{baseUrl}}/api/v1/admin/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+              "pm.test('Unauthenticated message', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(false);",
+              "    pm.expect(json.message).to.eql('Unauthenticated.');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC10 - Logout and Revoked Token Reuse",
+      "item": [
+        {
+          "name": "TC10a - Employee Logout",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{employee_token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Logout successful', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.message).to.eql('Logout successful.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC10a - Employee Reuses Revoked Token",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{employee_token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/employee/dashboard"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Revoked token rejected', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql('Unauthenticated.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC10b - Driver Logout",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{driver_token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Logout successful', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.message).to.eql('Logout successful.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC10b - Driver Reuses Revoked Token",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{driver_token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/driver/dashboard"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Revoked token rejected', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql('Unauthenticated.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC10c - Admin Logout",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Logout successful', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(true);",
+                  "    pm.expect(json.message).to.eql('Logout successful.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC10c - Admin Reuses Revoked Token",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/v1/admin/dashboard"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Revoked token rejected', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.eql(false);",
+                  "    pm.expect(json.message).to.eql('Unauthenticated.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
