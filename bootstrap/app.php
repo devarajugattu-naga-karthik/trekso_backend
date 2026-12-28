@@ -1,7 +1,10 @@
 
 <?php
 
+use App\Http\Middleware\RoleMiddleware;
 use App\Http\Responses\ApiResponse;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,7 +21,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // API-only application: reject unauthenticated requests with 401 instead of redirecting to a web login route.
+        $middleware->redirectGuestsTo(fn () => null);
+
+        $middleware->alias([
+            'role' => RoleMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
 
@@ -64,6 +72,23 @@ return Application::configure(basePath: dirname(__DIR__))
                 null,
                 $statusCode
             );
+        });
+
+        // Handle authentication (401) and authorization (403) failures for API requests
+        $exceptions->render(function (AuthenticationException $exception, Request $request) {
+            if (!$request->is('api/*')) {
+                return null;
+            }
+
+            return ApiResponse::error('Unauthenticated.', null, 401);
+        });
+
+        $exceptions->render(function (AuthorizationException $exception, Request $request) {
+            if (!$request->is('api/*')) {
+                return null;
+            }
+
+            return ApiResponse::error('This action is unauthorized.', null, 403);
         });
 
         // Hide unexpected internal errors from API clients
