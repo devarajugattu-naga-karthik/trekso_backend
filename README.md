@@ -1,58 +1,155 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Trekso Backend — Employee Bus Management System API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel 13 REST API for the Employee Bus Management System with token-based authentication (Laravel Sanctum) and role-based access control (Admin, Employee, Driver).
 
-## About Laravel
+## Tech Stack
+- PHP 8.3+ / Laravel 13
+- Laravel Sanctum 4 (API tokens)
+- MySQL
+- Laravel `Hash` (bcrypt, 12 rounds)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Setup
 ```bash
-composer require laravel/boost --dev
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
+The API runs at `http://127.0.0.1:8000` by default.
 
-php artisan boost:install
+## Authentication
+
+Authentication uses **Laravel Sanctum bearer tokens**.
+
+1. Call `POST /api/v1/login` with `email` and `password`.
+2. Receive an `access_token` and send it on later requests:
+   ```
+   Authorization: Bearer YOUR_ACCESS_TOKEN
+   ```
+3. Call `POST /api/v1/logout` (authenticated) to revoke the **current** token.
+
+### Synthetic Development Accounts
+Seeded by `database/seeders/UserSeeder.php` / `RoleSeeder.php`. These are **synthetic development accounts only** (emails use `example.test`); never use real employee credentials.
+
+| Name | Email | Role | Password |
+|---|---|---|---|
+| Admin User | `admin@example.test` | Admin | `TreksoDev@2026!` |
+| Ravi Kumar | `employee1@example.test` | Employee | `TreksoDev@2026!` |
+| Kiran Reddy | `driver1@example.test` | Driver | `TreksoDev@2026!` |
+
+Roles are stored in `roles` and linked to users through the `user_roles` pivot table (`User::roles()` / `Role::users()`); there is no `role` column on `users`.
+
+### Password Hashing
+- Passwords are stored only as bcrypt hashes (`Hash::make()` in `UserSeeder`, `UserFactory`, and `EmployeeController::store`).
+- `app/Models/User.php` uses the `'password' => 'hashed'` cast (auto-hashes plaintext assignments, never double-hashes existing hashes).
+- Password verification uses `Hash::check($submitted, $user->password)` in `AuthController::login`.
+- `User::$hidden = ['password', 'remember_token']` and explicit safe-field selection in `AuthController::profile` prevent password hashes from appearing in API responses.
+
+### Login
+```http
+POST /api/v1/login
+Content-Type: application/json
+
+{
+    "email": "employee1@example.test",
+    "password": "TreksoDev@2026!"
+}
+```
+Successful response (`200 OK`):
+```json
+{
+    "success": true,
+    "message": "Login successful.",
+    "errors": null,
+    "data": {
+        "user": {
+            "id": 2,
+            "name": "Ravi Kumar",
+            "email": "employee1@example.test",
+            "role": "Employee",
+            "roles": ["Employee"]
+        },
+        "access_token": "1|example_token_value",
+        "token_type": "Bearer"
+    }
+}
+```
+- Wrong password or unknown email → `401 Unauthorized` (`Invalid email or password.`)
+- Missing/invalid fields → `422 Unprocessable Entity` (`Validation failed.` with `errors`)
+
+### Using the token
+```bash
+curl -H "Authorization: Bearer YOUR_ACCESS_TOKEN" http://127.0.0.1:8000/api/v1/profile
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Logout
+```http
+POST /api/v1/logout
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+Returns `200 OK` (`Logout successful.`) and revokes only that token; reusing it afterwards returns `401 Unauthenticated.`
 
-## Contributing
+## Authorization (Roles)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Role checks are enforced by `App\Http\Middleware\RoleMiddleware`, registered as the `role` middleware alias in `bootstrap/app.php`. It loads roles from the `user_roles` relationship and returns:
+- `401 Unauthenticated.` when no valid token is supplied (`auth:sanctum`)
+- `403 You do not have permission to access this resource.` when the user does not have one of the allowed roles
 
-## Code of Conduct
+### Endpoint Access Matrix
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/health` | Public |
+| POST | `/api/v1/login` | Public |
+| POST | `/api/v1/logout` | Any authenticated user |
+| GET | `/api/v1/profile` | Any authenticated user |
+| GET | `/api/user` | Any authenticated user (Sanctum default) |
+| GET | `/api/v1/buses`, `/api/v1/buses/{id}`, `/api/v1/trips` | Admin, Employee, Driver |
+| GET | `/api/v1/employees`, `/api/v1/employees/{id}` | Admin, Employee |
+| GET | `/api/v1/employee/dashboard` | Employee only |
+| GET | `/api/v1/driver/dashboard` | Driver only |
+| GET | `/api/v1/admin/dashboard` | Admin only |
+| GET | `/api/v1/admin/employees`, `/api/v1/admin/buses`, `/api/v1/admin/trips` | Admin only |
+| POST | `/api/v1/employees` | Admin only |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+All API responses follow the shape:
+```json
+{ "success": true, "message": "...", "errors": null, "data": {} }
+```
 
-## Security Vulnerabilities
+## Project Structure (Authentication & RBAC)
+```
+app/
+ └── Http/
+      ├── Controllers/Api/V1/
+      │    ├── AuthController.php      # login, logout, profile
+      │    └── ...                     # Employee, Bus, Trip controllers
+      └── Middleware/
+           └── RoleMiddleware.php      # role:... checks (401/403)
+routes/
+ └── api.php                            # versioned v1 routes grouped by access
+bootstrap/
+ └── app.php                            # role alias, 401/403/404/422 JSON handling
+docs/
+ ├── TASK-01-Authentication-and-Authorization-Notes.md
+ └── postman/
+      ├── Employee_Bus_Management_API_V1.postman_collection.json
+      └── Employee_Bus_Management_Auth_RBAC.json
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Testing with Postman
+Import `docs/postman/Employee_Bus_Management_Auth_RBAC.json` into Postman and run requests **in order (TC1 → TC10)**. Login requests automatically store `employee_token`, `driver_token`, and `admin_token` as collection variables; the collection tests login, role access, `401`/`403` handling, logout, and revoked-token reuse.
 
-## License
+Quick command-line check (PowerShell):
+```powershell
+$login = Invoke-RestMethod -Uri 'http://127.0.0.1:8000/api/v1/login' -Method Post -ContentType 'application/json' `
+  -Body '{"email":"employee1@example.test","password":"TreksoDev@2026!"}'
+$headers = @{ Authorization = "Bearer $($login.data.access_token)" }
+Invoke-RestMethod -Uri 'http://127.0.0.1:8000/api/v1/employee/dashboard' -Headers $headers   # 200
+Invoke-RestMethod -Uri 'http://127.0.0.1:8000/api/v1/admin/dashboard' -Headers $headers      # 403
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Security Notes
+- `.env` and other `.env.*` files (except `.env.example`) are git-ignored; never commit credentials.
+- Only synthetic `example.test` accounts with a development password are seeded; do not commit production or real employee credentials.
+- Password hashes are hidden from serialization and never returned by auth endpoints.

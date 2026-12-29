@@ -58,6 +58,7 @@ class EmployeeController extends Controller
             'department' => 'nullable|string|max:100',
             'designation' => 'nullable|string|max:100',
             'office_location' => 'nullable|string|max:150',
+            'address' => 'nullable|string|max:255',
             'joining_date' => 'nullable|date',
         ]);
 
@@ -77,6 +78,7 @@ class EmployeeController extends Controller
                 'department' => $validated['department'] ?? null,
                 'designation' => $validated['designation'] ?? null,
                 'office_location' => $validated['office_location'] ?? null,
+                'address' => $validated['address'] ?? null,
                 'joining_date' => $validated['joining_date'] ?? null,
             ]);
         });
