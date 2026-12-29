@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EmployeeController;
+use App\Http\Controllers\Api\V1\EmployeeProfileController;
 use App\Http\Controllers\Api\V1\BusController;
 use App\Http\Controllers\Api\V1\TripController;
 use App\Http\Responses\ApiResponse;
@@ -44,6 +45,10 @@ Route::prefix('v1')->group(function () {
 
         // Employee-only access
         Route::middleware('role:employee')->group(function () {
+
+            // Authenticated employee profile
+            Route::get('/employee/profile', [EmployeeProfileController::class, 'show']);
+            Route::put('/employee/profile', [EmployeeProfileController::class, 'update']);
             Route::get('/employee/dashboard', function () {
                 return ApiResponse::success('Employee access granted.');
             });
