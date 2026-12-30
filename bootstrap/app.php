@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Middleware\RoleMiddleware;
@@ -12,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
-
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
@@ -21,7 +19,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // API-only application: reject unauthenticated requests with 401 instead of redirecting to a web login route.
         $middleware->redirectGuestsTo(fn () => null);
 
         $middleware->alias([
@@ -30,13 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
 
-        // Return JSON responses for API requests
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) =>
                 $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Handle validation errors (HTTP 422)
         $exceptions->render(function (
             ValidationException $exception,
             Request $request
@@ -52,7 +47,6 @@ return Application::configure(basePath: dirname(__DIR__))
             );
         });
 
-        // Handle HTTP errors such as 404 and 405
         $exceptions->render(function (
             HttpExceptionInterface $exception,
             Request $request
@@ -74,8 +68,10 @@ return Application::configure(basePath: dirname(__DIR__))
             );
         });
 
-        // Handle authentication (401) and authorization (403) failures for API requests
-        $exceptions->render(function (AuthenticationException $exception, Request $request) {
+        $exceptions->render(function (
+            AuthenticationException $exception,
+            Request $request
+        ) {
             if (!$request->is('api/*')) {
                 return null;
             }
@@ -83,15 +79,21 @@ return Application::configure(basePath: dirname(__DIR__))
             return ApiResponse::error('Unauthenticated.', null, 401);
         });
 
-        $exceptions->render(function (AuthorizationException $exception, Request $request) {
+        $exceptions->render(function (
+            AuthorizationException $exception,
+            Request $request
+        ) {
             if (!$request->is('api/*')) {
                 return null;
             }
 
-            return ApiResponse::error('This action is unauthorized.', null, 403);
+            return ApiResponse::error(
+                'This action is unauthorized.',
+                null,
+                403
+            );
         });
 
-        // Hide unexpected internal errors from API clients
         $exceptions->render(function (
             Throwable $exception,
             Request $request
