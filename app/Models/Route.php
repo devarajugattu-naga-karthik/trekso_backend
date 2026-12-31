@@ -18,6 +18,7 @@ class Route extends Model
         'route_code',
         'start_location',
         'end_location',
+        'description',
         'estimated_duration',
         'status',
     ];
@@ -38,6 +39,8 @@ class Route extends Model
         'route_stops'
     )->withPivot([
         'stop_order',
+        'pickup_available',
+        'drop_available',
         'arrival_time'
     ]);
 }

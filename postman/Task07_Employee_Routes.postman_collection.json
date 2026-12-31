@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "Trekso Task 07 - Employee Routes",
+    "description": "API test cases for GET /api/v1/employee/routes: employee access, active routes only, ordered stops and pickup/drop point info.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "employeeToken",
+      "value": ""
+    },
+    {
+      "key": "driverToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Login as Employee",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('employee token returned', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.data.user.role).to.eql('Employee');",
+              "  pm.collectionVariables.set('employeeToken', body.data.access_token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"employee1@example.test\",\n  \"password\": \"TreksoDev@2026!\"\n}"
+        },
+        "url": "{{baseUrl}}/login"
+      }
+    },
+    {
+      "name": "02 - Employee - GET Active Routes (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('available routes envelope', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(true);",
+              "  pm.expect(body.message).to.eql('Available routes fetched successfully');",
+              "  pm.expect(body.data).to.be.an('array');",
+              "});",
+              "pm.test('active routes include ordered stops and pickup/drop info', function () {",
+              "  const routes = pm.response.json().data;",
+              "  routes.forEach(function (route) {",
+              "    pm.expect(route.status).to.eql('active');",
+              "    pm.expect(route.route_name).to.be.a('string');",
+              "    pm.expect(route.route_code).to.be.a('string');",
+              "    pm.expect(route.start_location).to.be.a('string');",
+              "    pm.expect(route.end_location).to.be.a('string');",
+              "    pm.expect(route.stops).to.be.an('array');",
+              "    route.stops.forEach(function (stop) {",
+              "      pm.expect(stop.stop_name).to.be.a('string');",
+              "      pm.expect(stop.stop_order).to.be.a('number');",
+              "      pm.expect(stop.is_pickup_point).to.be.a('boolean');",
+              "      pm.expect(stop.is_drop_point).to.be.a('boolean');",
+              "    });",
+              "  });",
+              "  pm.expect(routes).to.not.have.lengthOf(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{employeeToken}}" }
+        ],
+        "url": "{{baseUrl}}/employee/routes"
+      }
+    },
+    {
+      "name": "03 - Guest - GET Employee Routes (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('unauthenticated envelope', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(false);",
+              "  pm.expect(body.message).to.eql('Unauthenticated.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/employee/routes"
+      }
+    },
+    {
+      "name": "04 - Login as Driver",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('driverToken', pm.response.json().data.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"driver1@example.test\",\n  \"password\": \"TreksoDev@2026!\"\n}"
+        },
+        "url": "{{baseUrl}}/login"
+      }
+    },
+    {
+      "name": "05 - Driver - GET Employee Routes (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 403', function () { pm.response.to.have.status(403); });",
+              "pm.test('forbidden envelope', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.success).to.eql(false);",
+              "  pm.expect(body.message).to.eql('You do not have permission to access this resource.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{driverToken}}" }
+        ],
+        "url": "{{baseUrl}}/employee/routes"
+      }
+    }
+  ]
+}

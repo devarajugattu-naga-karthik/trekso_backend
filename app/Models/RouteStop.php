@@ -15,8 +15,18 @@ class RouteStop extends Model
         'route_id',
         'stop_id',
         'stop_order',
+        'pickup_available',
+        'drop_available',
         'arrival_time',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'pickup_available' => 'boolean',
+            'drop_available' => 'boolean',
+        ];
+    }
 
     public function route(): BelongsTo
     {

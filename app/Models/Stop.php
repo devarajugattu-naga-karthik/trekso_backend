@@ -50,6 +50,6 @@ class Stop extends Model
     public function routes(): BelongsToMany
     {
         return $this->belongsToMany(Route::class, 'route_stops')
-            ->withPivot(['stop_order', 'arrival_time']);
+            ->withPivot(['stop_order', 'pickup_available', 'drop_available', 'arrival_time']);
     }
 }
