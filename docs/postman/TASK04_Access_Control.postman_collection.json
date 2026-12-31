@@ -1,0 +1,474 @@
+{
+  "info": {
+    "_postman_id": "d5f8b2e3-4c69-4a01-9d2b-8e3f7a0c5b04",
+    "name": "TREKSO Task 04 - Validation & Access Control",
+    "description": "Verifies authentication (401), role authorization (403), validation (422), not found (404) and success (200/201) responses for route and stop management APIs. Run with Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "employeeToken",
+      "value": ""
+    },
+    {
+      "key": "routeId",
+      "value": ""
+    },
+    {
+      "key": "stopId",
+      "value": ""
+    },
+    {
+      "key": "routeCode",
+      "value": "RTE-ACL-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "Login (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Admin login', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.user.role).to.eql('Admin');",
+              "});",
+              "pm.collectionVariables.set('token', pm.response.json().data.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.test\",\n  \"password\": \"TreksoDev@2026!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/login"
+      }
+    },
+    {
+      "name": "Login (Employee)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 OK', function () { pm.response.to.have.status(200); });",
+              "pm.test('Employee login', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.user.role).to.eql('Employee');",
+              "});",
+              "pm.collectionVariables.set('employeeToken', pm.response.json().data.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"employee1@example.test\",\n  \"password\": \"TreksoDev@2026!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/login"
+      }
+    },
+    {
+      "name": "Admin - Create Route (201)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('routeCode', 'RTE-ACL-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 Created', function () { pm.response.to.have.status(201); });",
+              "pm.test('Route created', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.route_code).to.eql(pm.collectionVariables.get('routeCode'));",
+              "});",
+              "pm.collectionVariables.set('routeId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_name\": \"Access Control Test Route\",\n  \"route_code\": \"{{routeCode}}\",\n  \"start_location\": \"Vijayawada\",\n  \"end_location\": \"Guntur\",\n  \"status\": \"Active\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/routes"
+      }
+    },
+    {
+      "name": "Admin - Add Stop (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201 Created', function () { pm.response.to.have.status(201); });",
+              "pm.test('Stop added', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data.stop_order).to.eql(1);",
+              "});",
+              "pm.collectionVariables.set('stopId', pm.response.json().data.stop_id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stop_name\": \"ACL Test Stop\",\n  \"address\": \"Vijayawada\",\n  \"stop_order\": 1,\n  \"pickup_available\": true,\n  \"drop_available\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/routes/{{routeId}}/stops"
+      }
+    },
+    {
+      "name": "Guest - List Routes (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 401 Unauthorized', function () { pm.response.to.have.status(401); });",
+              "pm.test('Unauthenticated envelope', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.message).to.eql('Unauthenticated.');",
+              "  pm.expect(json.errors).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/routes"
+      }
+    },
+    {
+      "name": "Employee - Create Route (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 403 Forbidden', function () { pm.response.to.have.status(403); });",
+              "pm.test('Permission envelope', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.message).to.eql('You do not have permission to access this resource.');",
+              "  pm.expect(json.errors).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_name\": \"Employee Hacked Route\",\n  \"route_code\": \"RTE-HACK\",\n  \"start_location\": \"A\",\n  \"end_location\": \"B\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/routes"
+      }
+    },
+    {
+      "name": "Employee - Update Route (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 403 Forbidden', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_name\": \"Employee Hacked Update\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/routes/{{routeId}}"
+      }
+    },
+    {
+      "name": "Employee - Remove Route Stop (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 403 Forbidden', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/routes/{{routeId}}/stops/{{stopId}}"
+      }
+    },
+    {
+      "name": "Admin - Invalid Route Payload (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 422 Unprocessable Entity', function () { pm.response.to.have.status(422); });",
+              "pm.test('Field errors returned', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.message).to.eql('Validation failed.');",
+              "  pm.expect(json.errors).to.have.all.keys('route_name', 'route_code', 'start_location', 'end_location');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_name\": \"\",\n  \"route_code\": \"\",\n  \"start_location\": \"\",\n  \"end_location\": \"\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/routes"
+      }
+    },
+    {
+      "name": "Admin - Invalid Stop Payload (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 422 Unprocessable Entity', function () { pm.response.to.have.status(422); });",
+              "pm.test('Stop field errors returned', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.errors).to.have.property('stop_order');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stop_name\": \"Invalid Stop\",\n  \"stop_order\": 0\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/routes/{{routeId}}/stops"
+      }
+    },
+    {
+      "name": "Admin - Missing Route (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 404 Not Found', function () { pm.response.to.have.status(404); });",
+              "pm.test('Route not found envelope', function () {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(false);",
+              "  pm.expect(json.message).to.eql('Route not found.');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/routes/999999"
+      }
+    }
+  ]
+}

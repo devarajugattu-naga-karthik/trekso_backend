@@ -6,8 +6,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\EmployeeProfileController;
+use App\Http\Controllers\Api\V1\EmployeeRouteController;
 use App\Http\Controllers\Api\V1\BusController;
 use App\Http\Controllers\Api\V1\DriverController;
+use App\Http\Controllers\Api\V1\RouteController;
+use App\Http\Controllers\Api\V1\RouteStopController;
 use App\Http\Controllers\Api\V1\TripController;
 use App\Http\Responses\ApiResponse;
 
@@ -41,6 +44,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:employee')->group(function () {
             Route::get('/employee/profile', [EmployeeProfileController::class, 'show']);
             Route::put('/employee/profile', [EmployeeProfileController::class, 'update']);
+            Route::get('/employee/routes', [EmployeeRouteController::class, 'index']);
 
             Route::get('/employee/dashboard', function () {
                 return ApiResponse::success('Employee access granted.');
@@ -71,6 +75,17 @@ Route::prefix('v1')->group(function () {
 
             Route::apiResource('drivers', DriverController::class)
                 ->parameters(['drivers' => 'id']);
+
+            Route::get('/routes', [RouteController::class, 'index']);
+            Route::post('/routes', [RouteController::class, 'store']);
+            Route::get('/routes/{id}', [RouteController::class, 'show']);
+            Route::put('/routes/{id}', [RouteController::class, 'update']);
+            Route::patch('/routes/{id}/status', [RouteController::class, 'updateStatus']);
+
+            Route::get('/routes/{id}/stops', [RouteStopController::class, 'index']);
+            Route::post('/routes/{id}/stops', [RouteStopController::class, 'store']);
+            Route::put('/routes/{id}/stops/{stopId}', [RouteStopController::class, 'update']);
+            Route::delete('/routes/{id}/stops/{stopId}', [RouteStopController::class, 'destroy']);
         });
     });
 });
