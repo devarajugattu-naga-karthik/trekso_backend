@@ -20,7 +20,7 @@ class BookingSeeder extends Seeder
         $drop = Stop::where('stop_name', 'Hanuman Junction Bus Stop')->firstOrFail();
 
         foreach (Employee::orderBy('id')->limit(5)->get() as $employee) {
-            Booking::firstOrCreate(
+            $booking = Booking::firstOrCreate(
                 [
                     'employee_id' => $employee->id,
                     'trip_id' => $trip->id,
@@ -32,6 +32,12 @@ class BookingSeeder extends Seeder
                     'status' => 'Confirmed',
                 ]
             );
+
+            if ($booking->wasRecentlyCreated) {
+                Trip::whereKey($trip->id)
+                    ->where('available_seats', '>', 0)
+                    ->decrement('available_seats');
+            }
         }
     }
 }

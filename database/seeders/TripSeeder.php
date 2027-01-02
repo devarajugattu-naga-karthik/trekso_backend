@@ -32,13 +32,17 @@ class TripSeeder extends Seeder
             $departure = $date . ' ' . $time;
             $arrival = date('Y-m-d H:i:s', strtotime($departure . ' +90 minutes'));
 
+            $capacity = Bus::whereKey($busId)->value('capacity') ?? 0;
+
             $data = Trip::factory()->make([
                 'route_id' => $routeId,
                 'bus_id' => $busId,
                 'driver_id' => $driverId,
                 'trip_date' => $date,
                 'departure_time' => $departure,
-                'arrival_time' => $arrival,
+                'estimated_arrival_time' => $arrival,
+                'total_capacity' => $capacity,
+                'available_seats' => $capacity,
                 'status' => 'Scheduled',
             ])->getAttributes();
 

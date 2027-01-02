@@ -1,0 +1,987 @@
+{
+  "info": {
+    "_postman_id": "a4f8c2d1-08-task-0008",
+    "name": "TREKSO Task 08 - Route API Integration & Testing",
+    "description": "Covers all ten Task 08 scenarios: create route, duplicate code, bulk stops, duplicate stop, duplicate order, stop reorder, deactivate route, inactive route exclusion, employee admin-API denial, and employee route list stop ordering. Run with Collection Runner after php artisan serve.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "employeeToken",
+      "value": ""
+    },
+    {
+      "key": "routeCode",
+      "value": ""
+    },
+    {
+      "key": "routeId",
+      "value": ""
+    },
+    {
+      "key": "stop1Id",
+      "value": ""
+    },
+    {
+      "key": "stop3Id",
+      "value": ""
+    },
+    {
+      "key": "activeRouteCode",
+      "value": ""
+    },
+    {
+      "key": "activeRouteId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Admin Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@example.test\",\n  \"password\": \"TreksoDev@2026!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Admin token returned', () => { pm.expect(j.success).to.eql(true); pm.expect(j.data.user.role).to.eql('Admin'); pm.collectionVariables.set('adminToken', j.data.access_token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Scenario 1: Create New Route (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_name\": \"Task 08 Integration Route\",\n  \"route_code\": \"{{routeCode}}\",\n  \"start_location\": \"Vijayawada\",\n  \"end_location\": \"College\",\n  \"description\": \"Task 08 integration test route\",\n  \"status\": \"active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('routeCode', 'RTE-T08-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test('Route created', () => { pm.expect(j.success).to.eql(true); pm.expect(j.data.route_code).to.eql(pm.collectionVariables.get('routeCode')); pm.expect(j.data.status).to.eql('Active'); pm.collectionVariables.set('routeId', j.data.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Scenario 2: Duplicate Route Code Rejected (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_name\": \"Duplicate Code Route\",\n  \"route_code\": \"{{routeCode}}\",\n  \"start_location\": \"Vijayawada\",\n  \"end_location\": \"Guntur\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "const j = pm.response.json();",
+              "pm.test('Duplicate route_code validation error', () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.eql('Validation failed.'); pm.expect(j.errors).to.have.property('route_code'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Scenario 3: Add Multiple Stops (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}/stops",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stops\": [\n    {\n      \"stop_name\": \"Task08 Vijayawada Bus Stand\",\n      \"address\": \"PNBS, Vijayawada\",\n      \"stop_order\": 1,\n      \"pickup_available\": true,\n      \"drop_available\": true\n    },\n    {\n      \"stop_name\": \"Task08 Benz Circle\",\n      \"address\": \"Benz Circle Main Road\",\n      \"stop_order\": 2,\n      \"pickup_available\": true,\n      \"drop_available\": false\n    },\n    {\n      \"stop_name\": \"Task08 College\",\n      \"address\": \"College Road\",\n      \"stop_order\": 3,\n      \"pickup_available\": false,\n      \"drop_available\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test('Three stops added in order', () => { pm.expect(j.success).to.eql(true); pm.expect(j.data).to.have.lengthOf(3); pm.expect(j.data[0].stop_order).to.eql(1); pm.expect(j.data[1].stop_order).to.eql(2); pm.expect(j.data[2].stop_order).to.eql(3); pm.expect(j.data[1].pickup_available).to.eql(true); pm.expect(j.data[1].drop_available).to.eql(false); pm.collectionVariables.set('stop1Id', j.data[0].stop_id); pm.collectionVariables.set('stop3Id', j.data[2].stop_id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Scenario 4: Same Stop Added Twice Rejected (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}/stops",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stop_name\": \"Task08 Vijayawada Bus Stand\",\n  \"address\": \"PNBS, Vijayawada\",\n  \"stop_order\": 4,\n  \"pickup_available\": true,\n  \"drop_available\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "const j = pm.response.json();",
+              "pm.test('Duplicate stop validation error', () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.eql('Validation failed.'); pm.expect(j.errors).to.have.property('stop_name'); pm.expect(j.errors.stop_name[0]).to.eql('This stop is already attached to the route.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Scenario 5: Two Stops With Same Order Rejected (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}/stops",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stops\": [\n    {\n      \"stop_name\": \"Task08 Order Clash A\",\n      \"stop_order\": 9\n    },\n    {\n      \"stop_name\": \"Task08 Order Clash B\",\n      \"stop_order\": 9\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+              "const j = pm.response.json();",
+              "pm.test('Duplicate stop_order validation error', () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.eql('Validation failed.'); pm.expect(j.errors).to.have.property('stops.1.stop_order'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Scenario 6: Update Stop Sequence (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}/stops/{{stop3Id}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stop_order\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Stop moved to first position', () => { pm.expect(j.success).to.eql(true); pm.expect(j.data.stop_name).to.eql('Task08 College'); pm.expect(j.data.stop_order).to.eql(1); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Scenario 6: Verify Reordered Stops (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}/stops",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Stops renumbered contiguously 1..N', () => { pm.expect(j.data).to.have.lengthOf(3); pm.expect(j.data.map(s => s.stop_order)).to.eql([1, 2, 3]); pm.expect(j.data.map(s => s.stop_name)).to.eql(['Task08 College', 'Task08 Vijayawada Bus Stand', 'Task08 Benz Circle']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Scenario 7: Change Route Active to Inactive (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}/status",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Inactive\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Route is now inactive', () => { pm.expect(j.success).to.eql(true); pm.expect(j.data.status).to.eql('Inactive'); pm.expect(j.data.is_active).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Employee Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"employee1@example.test\",\n  \"password\": \"TreksoDev@2026!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Employee token returned', () => { pm.expect(j.success).to.eql(true); pm.expect(j.data.user.role).to.eql('Employee'); pm.collectionVariables.set('employeeToken', j.data.access_token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Scenario 8: Inactive Route Excluded From Employee List (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/employee/routes",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Only active routes returned and inactive test route is absent', () => { pm.expect(j.success).to.eql(true); pm.expect(j.message).to.eql('Available routes fetched successfully'); const routes = j.data; pm.expect(routes).to.be.an('array'); routes.forEach(r => pm.expect(r.status).to.eql('active')); const routeId = String(pm.collectionVariables.get('routeId')); pm.expect(routes.some(r => String(r.id) === routeId)).to.eql(false); pm.expect(routes.some(r => r.route_code === pm.collectionVariables.get('routeCode'))).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Scenario 9: Employee GET Admin Routes (403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "const j = pm.response.json();",
+              "pm.test('Forbidden envelope returned', () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.eql('You do not have permission to access this resource.'); pm.expect(j.errors).to.eql(null); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Scenario 9: Employee POST Admin Route (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_name\": \"Employee Hacked Route\",\n  \"route_code\": \"HACK-T08\",\n  \"start_location\": \"A\",\n  \"end_location\": \"B\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "const j = pm.response.json();",
+              "pm.test('Forbidden envelope returned', () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.eql('You do not have permission to access this resource.'); pm.expect(j.errors).to.eql(null); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Scenario 9: Employee Update Route (403)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_name\": \"Employee Hacked Update\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "const j = pm.response.json();",
+              "pm.test('Forbidden envelope returned', () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.eql('You do not have permission to access this resource.'); pm.expect(j.errors).to.eql(null); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Scenario 9: Employee Change Route Status (403)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}/status",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "const j = pm.response.json();",
+              "pm.test('Forbidden envelope returned', () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.eql('You do not have permission to access this resource.'); pm.expect(j.errors).to.eql(null); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Scenario 9: Employee Add Route Stop (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}/stops",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stop_name\": \"Hacked Stop\",\n  \"stop_order\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "const j = pm.response.json();",
+              "pm.test('Forbidden envelope returned', () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.eql('You do not have permission to access this resource.'); pm.expect(j.errors).to.eql(null); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Scenario 9: Employee Remove Route Stop (403)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{routeId}}/stops/{{stop1Id}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+              "const j = pm.response.json();",
+              "pm.test('Forbidden envelope returned', () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.eql('You do not have permission to access this resource.'); pm.expect(j.errors).to.eql(null); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 - Scenario 10: Create Active Route For Employee List (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"route_name\": \"Task 08 Employee Route\",\n  \"route_code\": \"{{activeRouteCode}}\",\n  \"start_location\": \"Vijayawada\",\n  \"end_location\": \"Guntur\",\n  \"status\": \"active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('activeRouteCode', 'RTE-T08-EMP-' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test('Active route created', () => { pm.expect(j.success).to.eql(true); pm.expect(j.data.status).to.eql('Active'); pm.collectionVariables.set('activeRouteId', j.data.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 - Scenario 10: Add Stops Out Of Order (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/admin/routes/{{activeRouteId}}/stops",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stops\": [\n    {\n      \"stop_name\": \"Task08 Emp Guntur Stop\",\n      \"address\": \"Guntur\",\n      \"stop_order\": 3,\n      \"pickup_available\": false,\n      \"drop_available\": true\n    },\n    {\n      \"stop_name\": \"Task08 Emp Bus Stand\",\n      \"address\": \"Vijayawada\",\n      \"stop_order\": 1,\n      \"pickup_available\": true,\n      \"drop_available\": true\n    },\n    {\n      \"stop_name\": \"Task08 Emp Benz Circle\",\n      \"address\": \"Benz Circle\",\n      \"stop_order\": 2,\n      \"pickup_available\": true,\n      \"drop_available\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const j = pm.response.json();",
+              "pm.test('Stops accepted', () => { pm.expect(j.success).to.eql(true); pm.expect(j.data).to.have.lengthOf(3); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 - Scenario 10: Employee Route List Displays Stops In Correct Order (200)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/employee/routes",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{employeeToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Employee route stops are sorted by stop_order with pickup/drop info', () => { const route = j.data.find(r => String(r.id) === String(pm.collectionVariables.get('activeRouteId'))); pm.expect(route).to.not.be.undefined; pm.expect(route.route_name).to.eql('Task 08 Employee Route'); pm.expect(route.route_code).to.eql(pm.collectionVariables.get('activeRouteCode')); pm.expect(route.status).to.eql('active'); pm.expect(route.start_location).to.eql('Vijayawada'); pm.expect(route.end_location).to.eql('Guntur'); pm.expect(route.stops).to.have.lengthOf(3); pm.expect(route.stops.map(s => s.stop_order)).to.eql([1, 2, 3]); pm.expect(route.stops.map(s => s.stop_name)).to.eql(['Task08 Emp Bus Stand', 'Task08 Emp Benz Circle', 'Task08 Emp Guntur Stop']); pm.expect(route.stops[0].is_pickup_point).to.eql(true); pm.expect(route.stops[0].is_drop_point).to.eql(true); pm.expect(route.stops[1].is_pickup_point).to.eql(true); pm.expect(route.stops[1].is_drop_point).to.eql(false); pm.expect(route.stops[2].is_pickup_point).to.eql(false); pm.expect(route.stops[2].is_drop_point).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

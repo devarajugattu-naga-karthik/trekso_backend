@@ -20,7 +20,9 @@ class Trip extends Model
         'driver_id',
         'trip_date',
         'departure_time',
-        'arrival_time',
+        'estimated_arrival_time',
+        'total_capacity',
+        'available_seats',
         'status',
     ];
 

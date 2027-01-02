@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -11,6 +12,9 @@ class Booking extends Model
     protected $table = 'bookings';
 
     public const UPDATED_AT = null;
+
+    public const STATUS_CONFIRMED = 'Confirmed';
+    public const STATUS_CANCELLED = 'Cancelled';
 
     protected $fillable = [
         'employee_id',
@@ -44,5 +48,10 @@ class Booking extends Model
     public function boardingRecord(): HasOne
     {
         return $this->hasOne(BoardingRecord::class);
+    }
+
+    public function scopeConfirmed(Builder $query): Builder
+    {
+        return $query->whereRaw('LOWER(status) = ?', ['confirmed']);
     }
 }

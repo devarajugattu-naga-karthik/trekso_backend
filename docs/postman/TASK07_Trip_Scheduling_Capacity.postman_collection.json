@@ -1,0 +1,2542 @@
+{
+    "info": {
+        "_postman_id": "c7a4e9d1-07-task-0007",
+        "name": "TREKSO Task 07 - Trip Scheduling & Seat Capacity Integration",
+        "description": "Covers all twelve Task 07 scenarios: valid trip creation, inactive route/bus/driver rejection, arrival-before-departure rejection, overlapping bus/driver rejection, total capacity, confirmed bookings, booking cancellation capacity recalculation, invalid publish rejection, and published trip details used by Flutter.\n\nRun the collection top-to-bottom with the Collection Runner after php artisan serve. Before running, set the adminEmail, adminPassword, employeeEmail, employeePassword and testEmployeePassword collection variables to your local test accounts. No credentials are stored in this collection. Request 01 logs in as admin and prepares future dates; request 02 logs in as an employee. All test routes, buses, drivers and the booking employee use a timestamp suffix so the collection can be re-run safely.\n\nScenario 12 (Flutter display) must be confirmed visually in the Flutter app: open the trip created in request 16 from Trip Management -> Trip Details and compare route, bus, driver, date/time, status and seat counts against request 41. Save screenshots under docs/screenshots/task07/.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://127.0.0.1:8000/api/v1",
+            "type": "string"
+        },
+        {
+            "key": "adminEmail",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "adminPassword",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employeeEmail",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employeePassword",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "testEmployeePassword",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "adminToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employeeToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "runSuffix",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "busCapacity",
+            "value": "40",
+            "type": "string"
+        },
+        {
+            "key": "activeRouteCode",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "activeRouteId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "inactiveRouteId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "publishRouteId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "activeBusId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "activeBusNumber",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "secondBusId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "inactiveBusId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "publishBusId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "activeDriverId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "secondDriverId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "inactiveDriverId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "publishDriverId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "employeeId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "stop1Id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "stop2Id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "tripDate",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "departureTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "arrivalTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "overlapDepartureTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "overlapArrivalTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "adjacentDepartureTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "adjacentArrivalTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "otherDate",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "otherDepartureTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "otherArrivalTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "badArrivalTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "draftDate",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "draftDepartureTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "draftArrivalTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "pastDate",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "pastDepartureTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "pastArrivalTime",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "tripId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "adjacentTripId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "booking1Id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "booking2Id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "booking3Id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "draftTripId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "pastDraftTripId",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "01 - Admin Login",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/login",
+                "auth": {
+                    "type": "noauth"
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"email\": \"{{adminEmail}}\",\n    \"password\": \"{{adminPassword}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "prerequest",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "const pad = n => String(n).padStart(2, '0');",
+                            "const fmt = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:00`;",
+                            "const dateOnly = d => fmt(d).slice(0, 10);",
+                            "const now = new Date();",
+                            "const at = (offsetDays, hours, minutes) => {",
+                            "  const d = new Date(now.getTime());",
+                            "  d.setUTCDate(d.getUTCDate() + offsetDays);",
+                            "  d.setUTCHours(hours, minutes, 0, 0);",
+                            "  return d;",
+                            "};",
+                            "pm.collectionVariables.set('runSuffix', String(Date.now()));",
+                            "pm.collectionVariables.set('busCapacity', '40');",
+                            "pm.collectionVariables.set('tripDate', dateOnly(at(10, 8, 0)));",
+                            "pm.collectionVariables.set('departureTime', fmt(at(10, 8, 0)));",
+                            "pm.collectionVariables.set('arrivalTime', fmt(at(10, 10, 0)));",
+                            "pm.collectionVariables.set('overlapDepartureTime', fmt(at(10, 9, 0)));",
+                            "pm.collectionVariables.set('overlapArrivalTime', fmt(at(10, 11, 0)));",
+                            "pm.collectionVariables.set('adjacentDepartureTime', fmt(at(10, 10, 0)));",
+                            "pm.collectionVariables.set('adjacentArrivalTime', fmt(at(10, 12, 0)));",
+                            "pm.collectionVariables.set('otherDate', dateOnly(at(11, 8, 0)));",
+                            "pm.collectionVariables.set('otherDepartureTime', fmt(at(11, 8, 0)));",
+                            "pm.collectionVariables.set('otherArrivalTime', fmt(at(11, 10, 0)));",
+                            "pm.collectionVariables.set('badArrivalTime', fmt(at(11, 7, 0)));",
+                            "pm.collectionVariables.set('draftDate', dateOnly(at(12, 8, 0)));",
+                            "pm.collectionVariables.set('draftDepartureTime', fmt(at(12, 8, 0)));",
+                            "pm.collectionVariables.set('draftArrivalTime', fmt(at(12, 10, 0)));",
+                            "pm.collectionVariables.set('pastDate', dateOnly(at(-1, 8, 0)));",
+                            "pm.collectionVariables.set('pastDepartureTime', fmt(at(-1, 8, 0)));",
+                            "pm.collectionVariables.set('pastArrivalTime', fmt(at(-1, 10, 0)));"
+                        ]
+                    }
+                },
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Admin token returned', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.user.role).to.eql('Admin');",
+                            "  pm.expect(j.data.access_token).to.be.a('string').and.not.empty;",
+                            "  pm.collectionVariables.set('adminToken', j.data.access_token);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "02 - Employee Login",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/login",
+                "auth": {
+                    "type": "noauth"
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"email\": \"{{employeeEmail}}\",\n    \"password\": \"{{employeePassword}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Employee token returned', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.user.role).to.eql('Employee');",
+                            "  pm.collectionVariables.set('employeeToken', j.data.access_token);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "03 - Setup: Create Active Route (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/routes",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_name\": \"Task 07 Scheduling Route\",\n    \"route_code\": \"{{activeRouteCode}}\",\n    \"start_location\": \"Vijayawada\",\n    \"end_location\": \"Guntur\",\n    \"description\": \"Task 07 trip scheduling and capacity test route\",\n    \"status\": \"active\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "prerequest",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.collectionVariables.set('activeRouteCode', 'RTE-T07-' + Date.now());"
+                        ]
+                    }
+                },
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Active test route created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.route_code).to.eql(pm.collectionVariables.get('activeRouteCode'));",
+                            "  pm.expect(j.data.status).to.eql('Active');",
+                            "  pm.collectionVariables.set('activeRouteId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "04 - Setup: Add Pickup And Drop Stops (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/routes/{{activeRouteId}}/stops",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"stops\": [\n        {\n            \"stop_name\": \"Task 07 Pickup Point\",\n            \"address\": \"Vijayawada Bus Stand\",\n            \"stop_order\": 1,\n            \"pickup_available\": true,\n            \"drop_available\": true\n        },\n        {\n            \"stop_name\": \"Task 07 Drop Point\",\n            \"address\": \"Guntur Bus Stand\",\n            \"stop_order\": 2,\n            \"pickup_available\": false,\n            \"drop_available\": true\n        }\n    ]\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Pickup and drop stops prepared for bookings', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data).to.have.lengthOf(2);",
+                            "  pm.collectionVariables.set('stop1Id', j.data[0].stop_id);",
+                            "  pm.collectionVariables.set('stop2Id', j.data[1].stop_id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "05 - Setup: Create Active Bus Capacity 40 (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/buses",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"registration_number\": \"T07-BUS-A-{{runSuffix}}\",\n    \"bus_name\": \"Task 07 Active Bus\",\n    \"capacity\": 40,\n    \"bus_type\": \"AC\",\n    \"status\": \"active\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Active 40-seat bus created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.capacity).to.eql(40);",
+                            "  pm.expect(j.data.status).to.eql('Active');",
+                            "  pm.collectionVariables.set('activeBusNumber', j.data.registration_number);",
+                            "  pm.collectionVariables.set('activeBusId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "06 - Setup: Create Second Active Bus (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/buses",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"registration_number\": \"T07-BUS-B-{{runSuffix}}\",\n    \"bus_name\": \"Task 07 Second Active Bus\",\n    \"capacity\": 40,\n    \"bus_type\": \"Non-AC\",\n    \"status\": \"active\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Second active bus created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.collectionVariables.set('secondBusId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "07 - Setup: Create Inactive Bus (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/buses",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"registration_number\": \"T07-BUS-OFF-{{runSuffix}}\",\n    \"bus_name\": \"Task 07 Inactive Bus\",\n    \"capacity\": 30,\n    \"bus_type\": \"AC\",\n    \"status\": \"inactive\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Inactive bus created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Inactive');",
+                            "  pm.collectionVariables.set('inactiveBusId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "08 - Setup: Create Active Driver One (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/drivers",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"Task 07 Driver One\",\n    \"phone\": \"9876500001\",\n    \"email\": \"t07.driver1.{{runSuffix}}@example.test\",\n    \"status\": \"available\",\n    \"driver_code\": \"T07-DRV1-{{runSuffix}}\",\n    \"license_number\": \"LIC-T07-1-{{runSuffix}}\",\n    \"license_expiry\": \"2030-12-31\",\n    \"experience_years\": 5\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Active driver one created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.name).to.eql('Task 07 Driver One');",
+                            "  pm.expect(j.data.status).to.eql('Available');",
+                            "  pm.collectionVariables.set('activeDriverId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "09 - Setup: Create Active Driver Two (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/drivers",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"Task 07 Driver Two\",\n    \"phone\": \"9876500002\",\n    \"email\": \"t07.driver2.{{runSuffix}}@example.test\",\n    \"status\": \"available\",\n    \"driver_code\": \"T07-DRV2-{{runSuffix}}\",\n    \"license_number\": \"LIC-T07-2-{{runSuffix}}\",\n    \"license_expiry\": \"2030-12-31\",\n    \"experience_years\": 3\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Active driver two created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.collectionVariables.set('secondDriverId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "10 - Setup: Create Inactive Driver (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/drivers",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"Task 07 Driver Inactive\",\n    \"phone\": \"9876500003\",\n    \"email\": \"t07.driver3.{{runSuffix}}@example.test\",\n    \"status\": \"inactive\",\n    \"driver_code\": \"T07-DRV3-{{runSuffix}}\",\n    \"license_number\": \"LIC-T07-3-{{runSuffix}}\",\n    \"license_expiry\": \"2030-12-31\",\n    \"experience_years\": 2\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Inactive driver created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Inactive');",
+                            "  pm.collectionVariables.set('inactiveDriverId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "11 - Setup: Create Inactive Route (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/routes",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_name\": \"Task 07 Inactive Route\",\n    \"route_code\": \"RTE-T07-OFF-{{runSuffix}}\",\n    \"start_location\": \"Vijayawada\",\n    \"end_location\": \"Tenali\",\n    \"status\": \"inactive\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Inactive route created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Inactive');",
+                            "  pm.collectionVariables.set('inactiveRouteId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "12 - Setup: Create Publish Validation Route (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/routes",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_name\": \"Task 07 Publish Route\",\n    \"route_code\": \"RTE-T07-PUB-{{runSuffix}}\",\n    \"start_location\": \"Vijayawada\",\n    \"end_location\": \"Eluru\",\n    \"status\": \"active\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Publish validation route created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.collectionVariables.set('publishRouteId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "13 - Setup: Create Publish Validation Bus (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/buses",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"registration_number\": \"T07-BUS-PUB-{{runSuffix}}\",\n    \"bus_name\": \"Task 07 Publish Bus\",\n    \"capacity\": 35,\n    \"bus_type\": \"AC\",\n    \"status\": \"active\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Publish validation bus created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.capacity).to.eql(35);",
+                            "  pm.collectionVariables.set('publishBusId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "14 - Setup: Create Publish Validation Driver (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/drivers",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"Task 07 Driver Publish\",\n    \"phone\": \"9876500004\",\n    \"email\": \"t07.driver4.{{runSuffix}}@example.test\",\n    \"status\": \"available\",\n    \"driver_code\": \"T07-DRV4-{{runSuffix}}\",\n    \"license_number\": \"LIC-T07-4-{{runSuffix}}\",\n    \"license_expiry\": \"2030-12-31\",\n    \"experience_years\": 4\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Publish validation driver created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.collectionVariables.set('publishDriverId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "15 - Setup: Create Employee For Bookings (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/employees",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"Task 07 Booking Employee\",\n    \"email\": \"t07.employee.{{runSuffix}}@example.test\",\n    \"password\": \"{{testEmployeePassword}}\",\n    \"phone\": \"9876500005\",\n    \"employee_code\": \"EMP-T07-{{runSuffix}}\",\n    \"department\": \"Operations\",\n    \"designation\": \"Staff\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Test employee created for bookings', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.collectionVariables.set('employeeId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "16 - Scenario 1: Create Trip With Valid Route Bus Driver (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{activeRouteId}}\",\n    \"bus_id\": \"{{activeBusId}}\",\n    \"driver_id\": \"{{activeDriverId}}\",\n    \"trip_date\": \"{{tripDate}}\",\n    \"departure_time\": \"{{departureTime}}\",\n    \"estimated_arrival_time\": \"{{arrivalTime}}\",\n    \"status\": \"published\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Published trip created with route, bus, driver, timings and capacity', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Published');",
+                            "  pm.expect(j.data.route.route_name).to.eql('Task 07 Scheduling Route');",
+                            "  pm.expect(j.data.bus.registration_number).to.eql(pm.collectionVariables.get('activeBusNumber'));",
+                            "  pm.expect(j.data.driver.name).to.eql('Task 07 Driver One');",
+                            "  pm.expect(j.data.trip_date).to.eql(pm.collectionVariables.get('tripDate'));",
+                            "  pm.expect(j.data.departure_time).to.eql(pm.collectionVariables.get('departureTime'));",
+                            "  pm.expect(j.data.estimated_arrival_time).to.eql(pm.collectionVariables.get('arrivalTime'));",
+                            "  pm.expect(j.data.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.occupied_seats).to.eql(0);",
+                            "  pm.expect(j.data.available_seats).to.eql(40);",
+                            "  pm.collectionVariables.set('tripId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "17 - Scenario 2: Reject Inactive Route On Create (422)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{inactiveRouteId}}\",\n    \"bus_id\": \"{{activeBusId}}\",\n    \"driver_id\": \"{{activeDriverId}}\",\n    \"trip_date\": \"{{otherDate}}\",\n    \"departure_time\": \"{{otherDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{otherArrivalTime}}\",\n    \"status\": \"draft\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                            "const j = pm.response.json();",
+                            "pm.test('Inactive route rejected', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('Validation failed.');",
+                            "  pm.expect(j.errors).to.have.property('route_id');",
+                            "  pm.expect(j.errors.route_id[0]).to.eql('The selected route must be active.');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "18 - Scenario 3: Reject Inactive Bus On Create (422)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{activeRouteId}}\",\n    \"bus_id\": \"{{inactiveBusId}}\",\n    \"driver_id\": \"{{activeDriverId}}\",\n    \"trip_date\": \"{{otherDate}}\",\n    \"departure_time\": \"{{otherDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{otherArrivalTime}}\",\n    \"status\": \"draft\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                            "const j = pm.response.json();",
+                            "pm.test('Inactive bus rejected', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('Validation failed.');",
+                            "  pm.expect(j.errors).to.have.property('bus_id');",
+                            "  pm.expect(j.errors.bus_id[0]).to.eql('The selected bus must be active.');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "19 - Scenario 4: Reject Inactive Driver On Create (422)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{activeRouteId}}\",\n    \"bus_id\": \"{{activeBusId}}\",\n    \"driver_id\": \"{{inactiveDriverId}}\",\n    \"trip_date\": \"{{otherDate}}\",\n    \"departure_time\": \"{{otherDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{otherArrivalTime}}\",\n    \"status\": \"draft\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                            "const j = pm.response.json();",
+                            "pm.test('Inactive driver rejected', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('Validation failed.');",
+                            "  pm.expect(j.errors).to.have.property('driver_id');",
+                            "  pm.expect(j.errors.driver_id[0]).to.eql('The selected driver must be active.');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "20 - Scenario 5: Reject Arrival Earlier Than Departure (422)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{activeRouteId}}\",\n    \"bus_id\": \"{{secondBusId}}\",\n    \"driver_id\": \"{{secondDriverId}}\",\n    \"trip_date\": \"{{otherDate}}\",\n    \"departure_time\": \"{{otherDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{badArrivalTime}}\",\n    \"status\": \"draft\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                            "const j = pm.response.json();",
+                            "pm.test('Arrival earlier than departure rejected', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('Validation failed.');",
+                            "  pm.expect(j.errors).to.have.property('estimated_arrival_time');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "21 - Scenario 6: Reject Same Bus On Overlapping Trip (422)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{activeRouteId}}\",\n    \"bus_id\": \"{{activeBusId}}\",\n    \"driver_id\": \"{{secondDriverId}}\",\n    \"trip_date\": \"{{tripDate}}\",\n    \"departure_time\": \"{{overlapDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{overlapArrivalTime}}\",\n    \"status\": \"draft\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                            "const j = pm.response.json();",
+                            "pm.test('Overlapping bus assignment rejected', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('Validation failed.');",
+                            "  pm.expect(j.errors).to.have.property('bus_id');",
+                            "  pm.expect(j.errors.bus_id[0]).to.eql('The selected bus is already assigned to an overlapping trip.');",
+                            "  pm.expect(j.errors).to.not.have.property('driver_id');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "22 - Scenario 6b: Allow Same Bus On Adjacent Trip (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{activeRouteId}}\",\n    \"bus_id\": \"{{activeBusId}}\",\n    \"driver_id\": \"{{secondDriverId}}\",\n    \"trip_date\": \"{{tripDate}}\",\n    \"departure_time\": \"{{adjacentDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{adjacentArrivalTime}}\",\n    \"status\": \"published\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Adjacent non-overlapping trip accepted', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Published');",
+                            "  pm.expect(j.data.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.available_seats).to.eql(40);",
+                            "  pm.collectionVariables.set('adjacentTripId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "23 - Scenario 7: Reject Same Driver On Overlapping Trip (422)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{activeRouteId}}\",\n    \"bus_id\": \"{{secondBusId}}\",\n    \"driver_id\": \"{{activeDriverId}}\",\n    \"trip_date\": \"{{tripDate}}\",\n    \"departure_time\": \"{{overlapDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{overlapArrivalTime}}\",\n    \"status\": \"draft\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                            "const j = pm.response.json();",
+                            "pm.test('Overlapping driver assignment rejected', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('Validation failed.');",
+                            "  pm.expect(j.errors).to.have.property('driver_id');",
+                            "  pm.expect(j.errors.driver_id[0]).to.eql('The selected driver is already assigned to an overlapping trip.');",
+                            "  pm.expect(j.errors).to.not.have.property('bus_id');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "24 - Scenario 8: Verify Total Bus Capacity (200)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips/{{tripId}}",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Total capacity matches the bus capacity with zero bookings', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Published');",
+                            "  pm.expect(j.data.bus.capacity).to.eql(40);",
+                            "  pm.expect(j.data.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.occupied_seats).to.eql(0);",
+                            "  pm.expect(j.data.available_seats).to.eql(40);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "25 - Scenario 9: Add Confirmed Booking 1 (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/bookings",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"employee_id\": \"{{employeeId}}\",\n    \"trip_id\": \"{{tripId}}\",\n    \"pickup_stop_id\": \"{{stop1Id}}\",\n    \"drop_stop_id\": \"{{stop2Id}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Booking 1 confirmed and available seats decreased', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.booking.status).to.eql('Confirmed');",
+                            "  pm.expect(String(j.data.trip.id)).to.eql(String(pm.collectionVariables.get('tripId')));",
+                            "  pm.expect(j.data.trip.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.trip.occupied_seats).to.eql(1);",
+                            "  pm.expect(j.data.trip.available_seats).to.eql(39);",
+                            "  pm.collectionVariables.set('booking1Id', j.data.booking.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "26 - Scenario 9: Add Confirmed Booking 2 (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/bookings",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"employee_id\": \"{{employeeId}}\",\n    \"trip_id\": \"{{tripId}}\",\n    \"pickup_stop_id\": \"{{stop1Id}}\",\n    \"drop_stop_id\": \"{{stop2Id}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Booking 2 confirmed and available seats decreased', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.booking.status).to.eql('Confirmed');",
+                            "  pm.expect(String(j.data.trip.id)).to.eql(String(pm.collectionVariables.get('tripId')));",
+                            "  pm.expect(j.data.trip.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.trip.occupied_seats).to.eql(2);",
+                            "  pm.expect(j.data.trip.available_seats).to.eql(38);",
+                            "  pm.collectionVariables.set('booking2Id', j.data.booking.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "27 - Scenario 9: Add Confirmed Booking 3 (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/bookings",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"employee_id\": \"{{employeeId}}\",\n    \"trip_id\": \"{{tripId}}\",\n    \"pickup_stop_id\": \"{{stop1Id}}\",\n    \"drop_stop_id\": \"{{stop2Id}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Booking 3 confirmed and available seats decreased', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.booking.status).to.eql('Confirmed');",
+                            "  pm.expect(String(j.data.trip.id)).to.eql(String(pm.collectionVariables.get('tripId')));",
+                            "  pm.expect(j.data.trip.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.trip.occupied_seats).to.eql(3);",
+                            "  pm.expect(j.data.trip.available_seats).to.eql(37);",
+                            "  pm.collectionVariables.set('booking3Id', j.data.booking.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "28 - Scenario 9: Verify Available Seats After Bookings (200)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips/{{tripId}}",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Seat summary reflects 3 confirmed bookings', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.occupied_seats).to.eql(3);",
+                            "  pm.expect(j.data.available_seats).to.eql(37);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "29 - Scenario 10: Cancel Booking And Recalculate Seats (200)",
+            "request": {
+                "method": "PATCH",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/bookings/{{booking1Id}}/cancel",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Cancelled booking releases one seat', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.booking.status).to.eql('Cancelled');",
+                            "  pm.expect(j.data.trip.status).to.eql('Published');",
+                            "  pm.expect(j.data.trip.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.trip.occupied_seats).to.eql(2);",
+                            "  pm.expect(j.data.trip.available_seats).to.eql(38);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "30 - Scenario 10: Verify Available Seats After Cancellation (200)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips/{{tripId}}",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Trip seat summary recalculated after cancellation', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.occupied_seats).to.eql(2);",
+                            "  pm.expect(j.data.available_seats).to.eql(38);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "31 - Scenario 10: Repeat Cancellation Is Idempotent (200)",
+            "request": {
+                "method": "PATCH",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/bookings/{{booking1Id}}/cancel",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Repeated cancellation does not change seat totals', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.booking.status).to.eql('Cancelled');",
+                            "  pm.expect(j.data.trip.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.trip.occupied_seats).to.eql(2);",
+                            "  pm.expect(j.data.trip.available_seats).to.eql(38);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "32 - Scenario 11: Create Draft Trip For Invalid Publish (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{publishRouteId}}\",\n    \"bus_id\": \"{{publishBusId}}\",\n    \"driver_id\": \"{{publishDriverId}}\",\n    \"trip_date\": \"{{draftDate}}\",\n    \"departure_time\": \"{{draftDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{draftArrivalTime}}\",\n    \"status\": \"draft\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Draft trip created', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Draft');",
+                            "  pm.expect(j.data.total_capacity).to.eql(35);",
+                            "  pm.expect(j.data.available_seats).to.eql(35);",
+                            "  pm.collectionVariables.set('draftTripId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "33 - Scenario 11: Deactivate Draft Trip Route (200)",
+            "request": {
+                "method": "PATCH",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/routes/{{publishRouteId}}/status",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"status\": \"inactive\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Draft trip route is now inactive', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Inactive');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "34 - Scenario 11: Deactivate Draft Trip Bus (200)",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/buses/{{publishBusId}}",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"status\": \"inactive\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Draft trip bus is now inactive', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Inactive');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "35 - Scenario 11: Deactivate Draft Trip Driver (200)",
+            "request": {
+                "method": "PUT",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/drivers/{{publishDriverId}}",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"status\": \"inactive\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Draft trip driver is now inactive', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Inactive');",
+                            "  pm.expect(j.data.availability_status).to.eql('Inactive');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "36 - Scenario 11: Reject Publishing Trip With Invalid Information (422)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips/{{draftTripId}}/publish",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                            "const j = pm.response.json();",
+                            "pm.test('Publishing rejects inactive route, bus and driver', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('Validation failed.');",
+                            "  pm.expect(j.errors).to.have.property('route_id');",
+                            "  pm.expect(j.errors.route_id[0]).to.eql('The selected route must be active.');",
+                            "  pm.expect(j.errors).to.have.property('bus_id');",
+                            "  pm.expect(j.errors.bus_id[0]).to.eql('The selected bus must be active.');",
+                            "  pm.expect(j.errors).to.have.property('driver_id');",
+                            "  pm.expect(j.errors.driver_id[0]).to.eql('The selected driver must be active.');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "37 - Scenario 11: Verify Failed Publish Keeps Trip As Draft (200)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips/{{draftTripId}}",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Trip remains Draft after failed publish', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Draft');",
+                            "  pm.expect(j.data.total_capacity).to.eql(35);",
+                            "  pm.expect(j.data.available_seats).to.eql(35);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "38 - Scenario 11b: Create Draft Trip With Past Timing (201)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{activeRouteId}}\",\n    \"bus_id\": \"{{activeBusId}}\",\n    \"driver_id\": \"{{activeDriverId}}\",\n    \"trip_date\": \"{{pastDate}}\",\n    \"departure_time\": \"{{pastDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{pastArrivalTime}}\",\n    \"status\": \"draft\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                            "const j = pm.response.json();",
+                            "pm.test('Past-dated draft trip can be stored as Draft', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Draft');",
+                            "  pm.expect(j.data.total_capacity).to.eql(40);",
+                            "  pm.collectionVariables.set('pastDraftTripId', j.data.id);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "39 - Scenario 11b: Reject Publishing Past Trip (422)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips/{{pastDraftTripId}}/publish",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                            "const j = pm.response.json();",
+                            "pm.test('Publishing rejects past trip date and departure time', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('Validation failed.');",
+                            "  pm.expect(j.errors).to.have.property('trip_date');",
+                            "  pm.expect(j.errors.trip_date[0]).to.eql('Trip date cannot be in the past.');",
+                            "  pm.expect(j.errors).to.have.property('departure_time');",
+                            "  pm.expect(j.errors.departure_time[0]).to.eql('Departure time must be in the future.');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "40 - Scenario 11b: Verify Past Trip Remains Draft (200)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips/{{pastDraftTripId}}",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Past trip remains Draft after failed publish', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Draft');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "41 - Scenario 12: Get Published Trip Details Used By Flutter (200)",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips/{{tripId}}",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{adminToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                            "const j = pm.response.json();",
+                            "pm.test('Published trip fields match what Flutter Trip Details displays', () => {",
+                            "  pm.expect(j.success).to.eql(true);",
+                            "  pm.expect(j.data.status).to.eql('Published');",
+                            "  pm.expect(j.data.route.route_name).to.eql('Task 07 Scheduling Route');",
+                            "  pm.expect(j.data.bus.registration_number).to.eql(pm.collectionVariables.get('activeBusNumber'));",
+                            "  pm.expect(j.data.driver.name).to.eql('Task 07 Driver One');",
+                            "  pm.expect(j.data.trip_date).to.eql(pm.collectionVariables.get('tripDate'));",
+                            "  pm.expect(j.data.departure_time).to.eql(pm.collectionVariables.get('departureTime'));",
+                            "  pm.expect(j.data.estimated_arrival_time).to.eql(pm.collectionVariables.get('arrivalTime'));",
+                            "  pm.expect(j.data.total_capacity).to.eql(40);",
+                            "  pm.expect(j.data.occupied_seats).to.eql(2);",
+                            "  pm.expect(j.data.available_seats).to.eql(38);",
+                            "  pm.expect(String(j.data.route_id)).to.eql(String(pm.collectionVariables.get('activeRouteId')));",
+                            "  pm.expect(String(j.data.bus_id)).to.eql(String(pm.collectionVariables.get('activeBusId')));",
+                            "  pm.expect(String(j.data.driver_id)).to.eql(String(pm.collectionVariables.get('activeDriverId')));",
+                            "});"
+                        ]
+                    }
+                }
+            ],
+            "description": "Open the Flutter app as Admin, go to Trip Management, open this published trip (route/bus/driver and trip_date/departure_time identify it) and confirm Trip Details shows route, bus, driver, date/time, status, total capacity 40, booked seats 2 and available seats 38. Save the screenshot under docs/screenshots/task07/."
+        },
+        {
+            "name": "42 - Authorization: Employee Cannot Create Trip (403)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/trips",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{employeeToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"route_id\": \"{{activeRouteId}}\",\n    \"bus_id\": \"{{secondBusId}}\",\n    \"driver_id\": \"{{secondDriverId}}\",\n    \"trip_date\": \"{{otherDate}}\",\n    \"departure_time\": \"{{otherDepartureTime}}\",\n    \"estimated_arrival_time\": \"{{otherArrivalTime}}\",\n    \"status\": \"draft\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                            "const j = pm.response.json();",
+                            "pm.test('Employee blocked from creating trips', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('You do not have permission to access this resource.');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "43 - Authorization: Employee Cannot Create Booking (403)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    },
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/bookings",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{employeeToken}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"employee_id\": \"{{employeeId}}\",\n    \"trip_id\": \"{{tripId}}\",\n    \"pickup_stop_id\": \"{{stop1Id}}\",\n    \"drop_stop_id\": \"{{stop2Id}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                            "const j = pm.response.json();",
+                            "pm.test('Employee blocked from admin booking endpoint', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('You do not have permission to access this resource.');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "44 - Authorization: Employee Cannot Cancel Booking (403)",
+            "request": {
+                "method": "PATCH",
+                "header": [
+                    {
+                        "key": "Accept",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "{{baseUrl}}/admin/bookings/{{booking2Id}}/cancel",
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{employeeToken}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                            "const j = pm.response.json();",
+                            "pm.test('Employee blocked from cancelling bookings through admin endpoint', () => {",
+                            "  pm.expect(j.success).to.eql(false);",
+                            "  pm.expect(j.message).to.eql('You do not have permission to access this resource.');",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}
