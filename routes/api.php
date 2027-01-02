@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\EmployeeProfileController;
 use App\Http\Controllers\Api\V1\EmployeeRouteController;
@@ -34,6 +35,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/buses', [BusController::class, 'index']);
             Route::get('/buses/{id}', [BusController::class, 'show']);
             Route::get('/trips', [TripController::class, 'index']);
+            Route::get('/trips/{id}', [TripController::class, 'show']);
         });
 
         Route::middleware('role:employee,admin')->group(function () {
@@ -66,6 +68,13 @@ Route::prefix('v1')->group(function () {
             Route::get('/employees', [EmployeeController::class, 'index']);
             Route::post('/employees', [EmployeeController::class, 'store']);
             Route::get('/trips', [TripController::class, 'index']);
+            Route::post('/trips', [TripController::class, 'store']);
+            Route::get('/trips/{id}', [TripController::class, 'show']);
+            Route::match(['patch', 'put'], '/trips/{id}/status', [TripController::class, 'updateStatus']);
+            Route::match(['post', 'patch'], '/trips/{id}/publish', [TripController::class, 'publish']);
+            Route::post('/bookings', [BookingController::class, 'store']);
+            Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel']);
+            Route::put('/bookings/{id}/cancel', [BookingController::class, 'cancel']);
 
             Route::apiResource('buses', BusController::class)
                 ->parameters(['buses' => 'id']);
